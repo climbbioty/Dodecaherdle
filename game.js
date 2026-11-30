@@ -4,6 +4,12 @@ const answers = [
   "CLOUD", "TRAIN", "SMILE", "NIGHT"
 ];
 
+const validWords = new Set([
+  "CRANE", "PLANT", "SHORE", "LIGHT",
+  "BREAD", "MUSIC", "STONE", "GRAPE",
+  "CLOUD", "TRAIN", "SMILE", "NIGHT"
+]);
+
 const maxGuesses = 20;
 let guessesUsed = 0;
 
@@ -63,6 +69,11 @@ form.addEventListener("submit", event => {
     status.textContent = "Please enter exactly five letters.";
     return;
   }
+
+  if (!validWords.has(guess)) {
+  status.textContent = "That's not in the word list.";
+  return;
+}
 
   if (guessesUsed >= maxGuesses) {
     status.textContent = "You have used all 20 guesses.";
