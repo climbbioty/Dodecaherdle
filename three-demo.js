@@ -23,7 +23,7 @@ const shape = new THREE.Mesh(
   new THREE.MeshStandardMaterial({
     color: "#538d4e",
     roughness: 0.6,
-    flatShading: true
+    flatShading: false
   })
 );
 
