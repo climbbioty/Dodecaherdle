@@ -70,6 +70,7 @@ form {
   display: flex;
   justify-content: center;
   gap: 0.5rem;
+  width: 150px;
 }
 
 input,
