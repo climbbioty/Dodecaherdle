@@ -70,7 +70,10 @@ form {
   display: flex;
   justify-content: center;
   gap: 0.5rem;
-  width: 150px;
+}
+
+#guess-input::placeholder {
+  font-size: 0.8rem;
 }
 
 input,
