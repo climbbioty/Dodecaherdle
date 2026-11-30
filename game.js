@@ -5,7 +5,13 @@ const answers = [
 ];
 
 const maxGuesses = 20;
-const guesses = [];
+let guessesUsed = 0;
+
+const faces = answers.map(answer => ({
+  answer,
+  guesses: [],
+  solved: false
+}));
 
 const board = document.querySelector("#board");
 const form = document.querySelector("#guess-form");
@@ -21,29 +27,30 @@ function getLetterResult(letter, index, answer) {
 function renderBoard() {
   board.replaceChildren();
 
-  answers.forEach((answer, faceIndex) => {
-    const face = document.createElement("section");
-    face.className = "face";
+  faces.forEach((face, faceIndex) => {
+    const panel = document.createElement("section");
+    panel.className = `face${face.solved ? " solved" : ""}`;
 
     const heading = document.createElement("h2");
-    heading.textContent = `Face ${faceIndex + 1}`;
-    face.append(heading);
+    heading.textContent = `Face ${faceIndex + 1}${face.solved ? " ✓" : ""}`;
+    panel.append(heading);
 
-    guesses.forEach(guess => {
+    // Only this face's guesses appear here.
+    face.guesses.forEach(guess => {
       const row = document.createElement("div");
       row.className = "row";
 
       [...guess].forEach((letter, index) => {
         const tile = document.createElement("span");
-        tile.className = `tile ${getLetterResult(letter, index, answer)}`;
+        tile.className = `tile ${getLetterResult(letter, index, face.answer)}`;
         tile.textContent = letter;
         row.append(tile);
       });
 
-      face.append(row);
+      panel.append(row);
     });
 
-    board.append(face);
+    board.append(panel);
   });
 }
 
@@ -57,23 +64,34 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  if (guesses.length >= maxGuesses) {
+  if (guessesUsed >= maxGuesses) {
     status.textContent = "You have used all 20 guesses.";
     return;
   }
 
-  guesses.push(guess);
+  // Add this guess only to faces that are still unsolved.
+  faces.forEach(face => {
+    if (face.solved) return;
+
+    face.guesses.push(guess);
+
+    if (guess === face.answer) {
+      face.solved = true;
+    }
+  });
+
+  guessesUsed++;
   input.value = "";
 
-  const solvedCount = answers.filter(
-    answer => guesses.includes(answer)
-  ).length;
+  const solvedCount = faces.filter(face => face.solved).length;
 
-  if (solvedCount === answers.length) {
-    status.textContent = `You solved all 12 words in ${guesses.length} guesses!`;
+  if (solvedCount === faces.length) {
+    status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
+  } else if (guessesUsed === maxGuesses) {
+    status.textContent = `${solvedCount} of 12 solved. You used all 20 guesses.`;
   } else {
     status.textContent =
-      `${solvedCount} of 12 solved · ${maxGuesses - guesses.length} guesses left`;
+      `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
   }
 
   renderBoard();
