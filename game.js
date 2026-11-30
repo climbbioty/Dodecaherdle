@@ -72,7 +72,7 @@ form.addEventListener("submit", event => {
   }
 
   if (!validWords.has(guess)) {
-  status.textContent = "That's not in the word list.";
+  invalidMessage.textContent = "That's not in the word list.";
   return;
 }
 
