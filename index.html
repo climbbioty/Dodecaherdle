@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dodecaherdle</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+
+<body>
+  <h1>Dodecaherdle</h1>
+   <p id="status">Enter a five-letter word. Each guess applies to all 12 faces.</p>
+
+    <section id="board" aria-label="Twelve word puzzles"></section>
+
+    <form id="guess-form">
+      <input
+        id="guess-input"
+        type="text"
+        maxlength="5"
+        placeholder="5-letter word"
+        autocomplete="off"
+        aria-label="Your guess"
+        required
+      >
+      <button type="submit">Guess</button>
+    </form>
+  </main>
+</body>
+
+  
+</html>
