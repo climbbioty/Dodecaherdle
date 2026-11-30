@@ -23,6 +23,7 @@ const board = document.querySelector("#board");
 const form = document.querySelector("#guess-form");
 const input = document.querySelector("#guess-input");
 const status = document.querySelector("#status");
+const invalidMessage = document.querySelector("#invalid-message");
 
 function getLetterResult(letter, index, answer) {
   if (letter === answer[index]) return "correct";
@@ -74,6 +75,8 @@ form.addEventListener("submit", event => {
   status.textContent = "That's not in the word list.";
   return;
 }
+
+   invalidMessage.textContent = "";
 
   if (guessesUsed >= maxGuesses) {
     status.textContent = "You have used all 20 guesses.";
