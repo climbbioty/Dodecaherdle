@@ -7,6 +7,14 @@
   <title>Dodecaherdle</title>
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
+  <script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 
 <body>
@@ -14,6 +22,7 @@
    <p id="status">Enter a five-letter word. Each guess applies to all 12 faces. </p>
 
     <section id="board" aria-label="Twelve word puzzles"></section>
+  <div id="three-container"></div>
 
     <p id="invalid-message" role="status" aria-live="polite"></p>
 
@@ -30,6 +39,7 @@
       <button type="submit">Guess</button>
     </form>
   </main>
+  <script type="module" src="three-demo.js"></script>
 </body>
 
   
