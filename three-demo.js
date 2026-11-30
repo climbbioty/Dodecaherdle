@@ -18,14 +18,16 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 container.appendChild(renderer.domElement);
 
-const cube = new THREE.Mesh(
-  new THREE.BoxGeometry(2, 2, 2),
+const shape = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1.5, 0),
   new THREE.MeshStandardMaterial({
     color: "#538d4e",
-    roughness: 0.6
+    roughness: 0.6,
+    flatShading: true
   })
 );
-scene.add(cube);
+
+scene.add(shape);
 
 scene.add(new THREE.HemisphereLight("#ffffff", "#444444", 2));
 
