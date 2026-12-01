@@ -29,9 +29,6 @@ context.fillRect(0, 0, 512, 512);
 context.fillStyle = "white";
 context.font = "bold 48px Arial";
 context.textAlign = "center";
-context.fillStyle = "white";
-context.font = "bold 48px Arial";
-context.textAlign = "center";
 context.fillText("FACE 1", 256, 80);
 
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
