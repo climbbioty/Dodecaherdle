@@ -18,6 +18,35 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 container.appendChild(renderer.domElement);
 
+const faceCanvas = document.createElement("canvas");
+faceCanvas.width = 512;
+faceCanvas.height = 512;
+
+const context = faceCanvas.getContext("2d");
+context.fillStyle = "#202124";
+context.fillRect(0, 0, 512, 512);
+
+context.fillStyle = "white";
+context.font = "bold 48px Arial";
+context.textAlign = "center";
+context.fillText("FACE 1", 256, 80);
+
+context.fillText("FACE 1", 256, 80);
+faceTexture.needsUpdate = true;
+
+const faceTexture = new THREE.CanvasTexture(faceCanvas);
+
+const facePanel = new THREE.Mesh(
+  new THREE.PlaneGeometry(2, 2),
+  new THREE.MeshBasicMaterial({
+    map: faceTexture,
+    side: THREE.DoubleSide
+  })
+);
+
+facePanel.position.z = 1.01;
+scene.add(facePanel);
+
 const shape = new THREE.Mesh(
   new THREE.DodecahedronGeometry(1.5, 0),
   new THREE.MeshBasicMaterial({
