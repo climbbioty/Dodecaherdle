@@ -33,8 +33,6 @@ context.fillText("FACE 1", 256, 80);
 
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
 
-const faceTexture = new THREE.CanvasTexture(faceCanvas);
-
 const facePanel = new THREE.Mesh(
   new THREE.PlaneGeometry(2, 2),
   new THREE.MeshBasicMaterial({
