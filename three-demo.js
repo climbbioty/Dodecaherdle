@@ -20,7 +20,7 @@ container.appendChild(renderer.domElement);
 
 const shape = new THREE.Mesh(
   new THREE.DodecahedronGeometry(1.5, 0),
-  new THREE.MeshStandardMaterial({
+  new THREE.MeshBasicMaterial({
     color: "#538d4e",
     roughness: 0.6,
     flatShading: false
