@@ -44,7 +44,7 @@ const facePanel = new THREE.Mesh(
 );
 
 facePanel.position.z = 1.01;
-scene.add(facePanel);
+//scene.add(facePanel);
 
 const shape = new THREE.Mesh(
   new THREE.DodecahedronGeometry(1.5, 0),
