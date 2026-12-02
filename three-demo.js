@@ -36,9 +36,7 @@ const faceTexture = new THREE.CanvasTexture(faceCanvas);
 const shape = new THREE.Mesh(
   new THREE.DodecahedronGeometry(1.5, 0),
   transparent: true,
-  opacity: 0
-  new THREE.MeshBasicMaterial({ color: "#538d4e" })
-);
+));
 scene.add(shape);
 
 function makeFaceTexture(label) {
