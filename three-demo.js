@@ -43,8 +43,8 @@ const facePanel = new THREE.Mesh(
 
 // Example values only: replace these with the center and normal
 // of the face you want to cover.
-const faceCenter = new THREE.Vector3(1, 1, 1);
-const faceNormal = new THREE.Vector3(nx, ny, nz).normalize();
+const faceCenter = new THREE.Vector3(0, 0, 0);
+const faceNormal = new THREE.Vector3(0, 0, 0).normalize();
 
 facePanel.position
   .copy(faceCenter)
