@@ -33,7 +33,7 @@ context.fillText("FACE 1", 256, 80);
 
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
 
-const shape = new THREE.MeshBasicMaterial({
+const shape = new THREE.Mesh({
   color: "#538d4e",
   transparent: true,
   opacity: 0
