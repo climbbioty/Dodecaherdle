@@ -116,6 +116,8 @@ function addPanelsToFaces(shape, texture) {
   console.log(`Created panels on ${groups.size} faces`);
 }
 
+addPanelsToFaces(shape, faceTexture);
+
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 
