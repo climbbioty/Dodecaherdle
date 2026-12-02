@@ -34,14 +34,14 @@ context.fillText("FACE 1", 256, 80);
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
 
 const facePanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(2, 2),
+  new THREE.CircleGeometry(1, 20),
   new THREE.MeshBasicMaterial({
     map: faceTexture,
     side: THREE.DoubleSide
   })
 );
 
-facePanel.position.z = 1.01;
+facePanel.position.z = 1.2;
 scene.add(facePanel);
 
 const shape = new THREE.Mesh(
