@@ -34,51 +34,87 @@ context.fillText("FACE 1", 256, 80);
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
 
 const shape = new THREE.Mesh(
-  new THREE.DodecahedronGeometry(1.5, 0),
+  new THREE.DodecahedronGeometry(1, 0),
   new THREE.MeshBasicMaterial({ color: "#538d4e" })
 );
 scene.add(shape);
 
-// Create the panel, but keep it hidden until you click a face.
-const facePanel = new THREE.Mesh(
-  new THREE.CircleGeometry(1, 20),
-  new THREE.MeshBasicMaterial({
-    map: faceTexture,
-    side: THREE.DoubleSide
-  })
-);
-facePanel.visible = false;
-scene.add(facePanel);
+function addPanelsToFaces(shape, texture) {
+  const positions = shape.geometry.getAttribute("position");
+  const groups = new Map();
 
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const edge1 = new THREE.Vector3();
+  const edge2 = new THREE.Vector3();
 
-renderer.domElement.addEventListener("pointerdown", event => {
-  const bounds = renderer.domElement.getBoundingClientRect();
+  // Group the geometry's triangles by face.
+  for (let i = 0; i < positions.count; i += 3) {
+    a.fromBufferAttribute(positions, i);
+    b.fromBufferAttribute(positions, i + 1);
+    c.fromBufferAttribute(positions, i + 2);
 
-  pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
-  pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+    const normal = edge1
+      .subVectors(b, a)
+      .cross(edge2.subVectors(c, a))
+      .normalize();
 
-  raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObject(shape);
+    const plane = normal.dot(a);
+    const faceKey = [
+      normal.x, normal.y, normal.z, plane
+    ].map(value => value.toFixed(3)).join(",");
 
-  if (hits.length > 0) {
-    const hit = hits[0];
-    const faceNormal = hit.face.normal
-      .clone()
-      .transformDirection(shape.matrixWorld);
+    if (!groups.has(faceKey)) {
+      groups.set(faceKey, {
+        normal: normal.clone(),
+        points: new Map()
+      });
+    }
 
-    // Places the panel where you clicked, just above the surface.
-    facePanel.position.copy(hit.point).addScaledVector(faceNormal, 0.02);
-    facePanel.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 0, 1),
-      faceNormal
-    );
-    facePanel.visible = true;
+    const group = groups.get(faceKey);
 
-    console.log("Clicked face direction:", faceNormal);
+    for (const point of [a, b, c]) {
+      const pointKey = [
+        point.x, point.y, point.z
+      ].map(value => value.toFixed(4)).join(",");
+
+      group.points.set(pointKey, point.clone());
+    }
   }
-});
+
+  // Put one panel at the center of each face.
+  for (const group of groups.values()) {
+    const center = new THREE.Vector3();
+
+    for (const point of group.points.values()) {
+      center.add(point);
+    }
+
+    center.divideScalar(group.points.size);
+
+    const panel = new THREE.Mesh(
+      new THREE.CircleGeometry(0.7, 20),
+      new THREE.MeshBasicMaterial({
+        map: texture,
+        side: THREE.DoubleSide
+      })
+    );
+
+    panel.position
+      .copy(center)
+      .addScaledVector(group.normal, 0.02);
+
+    panel.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 0, 1),
+      group.normal
+    );
+
+    shape.add(panel);
+  }
+
+  console.log(`Created panels on ${groups.size} faces`);
+}
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
