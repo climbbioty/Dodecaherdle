@@ -41,7 +41,21 @@ const facePanel = new THREE.Mesh(
   })
 );
 
-facePanel.position.z = 1.2;
+// Example values only: replace these with the center and normal
+// of the face you want to cover.
+const faceCenter = new THREE.Vector3(1, 1, 1);
+const faceNormal = new THREE.Vector3(nx, ny, nz).normalize();
+
+facePanel.position
+  .copy(faceCenter)
+  .addScaledVector(faceNormal, 0.02); // lift it slightly off the surface
+
+facePanel.quaternion.setFromUnitVectors(
+  new THREE.Vector3(0, 0, 1), // panel's original direction
+  faceNormal
+);
+
+shape.add(facePanel); // makes the panel move with the shape
 scene.add(facePanel);
 
 const shape = new THREE.Mesh(
@@ -75,4 +89,30 @@ window.addEventListener("resize", () => {
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
+});
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  // Convert the click to coordinates from -1 to +1.
+  const bounds = renderer.domElement.getBoundingClientRect();
+
+  pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+  pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+
+  // Send a ray from the camera through that point.
+  raycaster.setFromCamera(pointer, camera);
+
+  // Find which 3D objects the ray hits.
+  const hits = raycaster.intersectObject(shape);
+
+  if (hits.length > 0) {
+    const hit = hits[0];
+    const faceNormal = hit.face.normal
+      .clone()
+      .transformDirection(shape.matrixWorld);
+
+    console.log("Clicked face direction:", faceNormal);
+  }
 });
