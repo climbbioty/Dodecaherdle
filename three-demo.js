@@ -107,31 +107,89 @@ function addPanelsToFaces(shape) {
     }
   }
 
-  groups.forEach((group, index) => {
-    const center = new THREE.Vector3();
+groups.forEach((group, index) => {
+  const points = [...group.points.values()];
 
-    for (const point of group.points.values()) {
-      center.add(point);
-    }
+  const center = new THREE.Vector3();
+  for (const point of points) center.add(point);
+  center.divideScalar(points.length);
 
-    center.divideScalar(group.points.size);
+  // Make axes across this pentagonal face, then sort its corners.
+  const axisU = points[0].clone().sub(center).normalize();
+  const axisV = new THREE.Vector3()
+    .crossVectors(group.normal, axisU)
+    .normalize();
 
-    const panel = new THREE.Mesh(
-      new THREE.CircleGeometry(0.7, 20),
-      new THREE.MeshBasicMaterial({
-        map: makeFaceTexture(`FACE ${index + 1}`),
-        side: THREE.DoubleSide
-      })
-    );
+  points.sort((p, q) => {
+    const dp = p.clone().sub(center);
+    const dq = q.clone().sub(center);
 
-    panel.position.copy(center).addScaledVector(group.normal, 0.02);
-    panel.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 0, 1),
-      group.normal
-    );
+    const angleP = Math.atan2(dp.dot(axisV), dp.dot(axisU));
+    const angleQ = Math.atan2(dq.dot(axisV), dq.dot(axisU));
 
-    shape.add(panel);
+    return angleP - angleQ;
   });
+
+  // Use the first pentagon edge as the alignment edge.
+  const edgeStart = points[0];
+  const edgeEnd = points[1];
+  const edgeDirection = edgeEnd.clone().sub(edgeStart).normalize();
+  const edgeMidpoint = edgeStart.clone().add(edgeEnd).multiplyScalar(0.5);
+
+  // The icosagon's apothem matches the pentagon's apothem.
+  const apothem = edgeMidpoint.distanceTo(center);
+  const icosagonRadius = apothem / Math.cos(Math.PI / 20);
+
+  const panel = new THREE.Mesh(
+    new THREE.CircleGeometry(icosagonRadius, 20),
+    new THREE.MeshBasicMaterial({
+      map: makeFaceTexture(`FACE ${index + 1}`),
+      side: THREE.DoubleSide
+    })
+  );
+
+  // CircleGeometry's first edge runs between angles 0° and 18°.
+  const localEdge = new THREE.Vector3(
+    Math.cos(Math.PI / 10) - 1,
+    Math.sin(Math.PI / 10),
+    0
+  ).normalize();
+
+  const localZ = new THREE.Vector3(0, 0, 1);
+  const localY = new THREE.Vector3().crossVectors(localZ, localEdge);
+
+  const worldY = new THREE.Vector3().crossVectors(
+    group.normal,
+    edgeDirection
+  );
+
+  const localRotation = new THREE.Matrix4().makeBasis(
+    localEdge,
+    localY,
+    localZ
+  );
+
+  const worldRotation = new THREE.Matrix4().makeBasis(
+    edgeDirection,
+    worldY,
+    group.normal
+  );
+
+  const localQuaternion = new THREE.Quaternion()
+    .setFromRotationMatrix(localRotation)
+    .invert();
+
+  const worldQuaternion = new THREE.Quaternion()
+    .setFromRotationMatrix(worldRotation);
+
+  panel.quaternion.copy(worldQuaternion).multiply(localQuaternion);
+
+  panel.position
+    .copy(center)
+    .addScaledVector(group.normal, 0.002);
+
+  shape.add(panel);
+});
 
   console.log(`Created panels on ${groups.length} faces`);
 }
