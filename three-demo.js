@@ -33,11 +33,16 @@ context.fillText("FACE 1", 256, 80);
 
 const faceTexture = new THREE.CanvasTexture(faceCanvas);
 
-const shape = new THREE.Mesh({
-  color: "#538d4e",
-  transparent: true,
-  opacity: 0
-})
+const shape = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1, 0),
+  new THREE.MeshBasicMaterial({
+    color: "#538d4e",
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    colorWrite: false
+  })
+);
 scene.add(shape);
 
 function makeFaceTexture(label) {
@@ -195,7 +200,7 @@ groups.forEach((group, index) => {
   console.log(`Created panels on ${groups.length} faces`);
 }
 
-addPanelsToFaces(shape, faceTexture);
+addPanelsToFaces(shape);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
