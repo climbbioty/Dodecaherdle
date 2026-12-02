@@ -39,52 +39,75 @@ const shape = new THREE.Mesh(
 );
 scene.add(shape);
 
-function addPanelsToFaces(shape, texture) {
-  const positions = shape.geometry.getAttribute("position");
-  const groups = new Map();
+function makeFaceTexture(label) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#202124";
+  context.fillRect(0, 0, 512, 512);
+
+  context.fillStyle = "white";
+  context.font = "bold 48px Arial";
+  context.textAlign = "center";
+  context.fillText(label, 256, 80);
+
+  return new THREE.CanvasTexture(canvas);
+}
+
+function addPanelsToFaces(shape) {
+  const geometry = shape.geometry;
+  const positions = geometry.getAttribute("position");
+  const index = geometry.index;
+  const triangleCount = index ? index.count : positions.count;
+  const groups = [];
 
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
-  const edge1 = new THREE.Vector3();
-  const edge2 = new THREE.Vector3();
 
-  // Group the geometry's triangles by face.
-  for (let i = 0; i < positions.count; i += 3) {
-    a.fromBufferAttribute(positions, i);
-    b.fromBufferAttribute(positions, i + 1);
-    c.fromBufferAttribute(positions, i + 2);
+  for (let i = 0; i < triangleCount; i += 3) {
+    const ia = index ? index.getX(i) : i;
+    const ib = index ? index.getX(i + 1) : i + 1;
+    const ic = index ? index.getX(i + 2) : i + 2;
 
-    const normal = edge1
-      .subVectors(b, a)
-      .cross(edge2.subVectors(c, a))
+    a.fromBufferAttribute(positions, ia);
+    b.fromBufferAttribute(positions, ib);
+    c.fromBufferAttribute(positions, ic);
+
+    const normal = new THREE.Vector3()
+      .crossVectors(
+        new THREE.Vector3().subVectors(b, a),
+        new THREE.Vector3().subVectors(c, a)
+      )
       .normalize();
 
     const plane = normal.dot(a);
-    const faceKey = [
-      normal.x, normal.y, normal.z, plane
-    ].map(value => value.toFixed(3)).join(",");
 
-    if (!groups.has(faceKey)) {
-      groups.set(faceKey, {
+    // Find an existing face group with nearly the same normal and plane.
+    let group = groups.find(
+      face =>
+        face.normal.dot(normal) > 0.9999 &&
+        Math.abs(face.plane - plane) < 0.001
+    );
+
+    if (!group) {
+      group = {
         normal: normal.clone(),
+        plane,
         points: new Map()
-      });
+      };
+      groups.push(group);
     }
 
-    const group = groups.get(faceKey);
-
     for (const point of [a, b, c]) {
-      const pointKey = [
-        point.x, point.y, point.z
-      ].map(value => value.toFixed(4)).join(",");
-
-      group.points.set(pointKey, point.clone());
+      const key = `${point.x.toFixed(5)},${point.y.toFixed(5)},${point.z.toFixed(5)}`;
+      group.points.set(key, point.clone());
     }
   }
 
-  // Put one panel at the center of each face.
-  for (const group of groups.values()) {
+  groups.forEach((group, index) => {
     const center = new THREE.Vector3();
 
     for (const point of group.points.values()) {
@@ -96,24 +119,21 @@ function addPanelsToFaces(shape, texture) {
     const panel = new THREE.Mesh(
       new THREE.CircleGeometry(0.7, 20),
       new THREE.MeshBasicMaterial({
-        map: texture,
+        map: makeFaceTexture(`FACE ${index + 1}`),
         side: THREE.DoubleSide
       })
     );
 
-    panel.position
-      .copy(center)
-      .addScaledVector(group.normal, 0.02);
-
+    panel.position.copy(center).addScaledVector(group.normal, 0.02);
     panel.quaternion.setFromUnitVectors(
       new THREE.Vector3(0, 0, 1),
       group.normal
     );
 
     shape.add(panel);
-  }
+  });
 
-  console.log(`Created panels on ${groups.size} faces`);
+  console.log(`Created panels on ${groups.length} faces`);
 }
 
 addPanelsToFaces(shape, faceTexture);
