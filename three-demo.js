@@ -96,14 +96,22 @@ function drawFaceDisplay(display, state) {
     const inwardY = center - midY;
     const inwardLength = Math.hypot(inwardX, inwardY);
 
-    const rowX = midX + (inwardX / inwardLength) * tileSize * 0.55;
-    const rowY = midY + (inwardY / inwardLength) * tileSize * 0.55;
-    const edgeAngle = Math.atan2(y2 - y1, x2 - x1);
+    const unitInwardX = inwardX / inwardLength;
+const unitInwardY = inwardY / inwardLength;
+
+// Center the word between the edge and the face's center.
+const rowX = midX + unitInwardX * edgeLength / 2;
+const rowY = midY + unitInwardY * edgeLength / 2;
+
+const towardCenterAngle = Math.atan2(
+  center - rowY,
+  center - rowX
+);
     const colors = getLetterColors(guess, state.answer);
 
     context.save();
     context.translate(rowX, rowY);
-    context.rotate(edgeAngle);
+    context.rotate(towardCenterAngle);
 
     for (let i = 0; i < 5; i++) {
       const x = -edgeLength / 2 + tileSize * (i + 0.06);
