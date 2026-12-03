@@ -506,13 +506,11 @@ const arrowButtons = {
 };
 
 window.addEventListener("keydown", event => {
-  // Keep the arrow keys available for editing the guess input.
-  if (
-    event.target instanceof HTMLElement &&
-    event.target.matches("input, textarea, select, [contenteditable='true']")
-  ) {
-    return;
-  }
+  const rotationKeys = [
+  "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "[", "]"
+];
+
+if (typingInField && !rotationKeys.includes(event.key)) return;
 
   const buttonId =  arrowButtons[event.key] ?? arrowButtons[event.key.toLowerCase()];
   if (!buttonId) return;
