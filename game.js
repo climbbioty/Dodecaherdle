@@ -13,6 +13,12 @@ const validWords = new Set([
 const maxGuesses = 20;
 let guessesUsed = 0;
 
+const usedGuesses = new Set();
+
+function isRepeatedGuess(word) {
+  return usedGuesses.has(word.trim().toUpperCase());
+}
+
 const faces = answers.map(answer => ({
   answer,
   guesses: [],
