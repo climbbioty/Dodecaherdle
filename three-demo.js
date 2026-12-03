@@ -256,33 +256,6 @@ const panel = new THREE.Mesh(
 
   panel.quaternion.copy(worldQuaternion).multiply(localQuaternion);
 
-  const spinAxis = new THREE.Vector3(0, 0, 1);
-
-// Project the z-axis onto this face to get its text-up direction.
-const targetUp = spinAxis
-  .clone()
-  .addScaledVector(group.normal, -spinAxis.dot(group.normal));
-
-if (targetUp.lengthSq() < 1e-8) {
-  targetUp.set(0, 1, 0)
-    .addScaledVector(group.normal, -group.normal.y);
-}
-
-targetUp.normalize();
-
-const currentUp = new THREE.Vector3(0, 1, 0)
-  .applyQuaternion(panel.quaternion);
-
-const textAngle = Math.atan2(
-  group.normal.dot(
-    new THREE.Vector3().crossVectors(currentUp, targetUp)
-  ),
-  currentUp.dot(targetUp)
-);
-
-panel.material.map = makeFaceTexture(`FACE ${index + 1}`, textAngle);
-panel.material.needsUpdate = true;
-
   panel.position
     .copy(center)
     .addScaledVector(group.normal, 0.002);
@@ -292,6 +265,18 @@ panel.material.needsUpdate = true;
 
   console.log(`Created panels on ${groups.length} faces`);
 }
+
+const shape = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1, 0),
+  new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    colorWrite: false
+  })
+);
+
+scene.add(shape);
 
 addPanelsToFaces(shape);
 
@@ -307,6 +292,35 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.enableRotate = false;
 controls.enablePan = false;
+
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  dragging = true;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+  if (!dragging) return;
+
+  shape.rotation.z += (event.clientX - lastX) * 0.01;
+  shape.rotation.x += (event.clientY - lastY) * 0.01;
+
+  lastX = event.clientX;
+  lastY = event.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  dragging = false;
+});
 
 function animate() {
   requestAnimationFrame(animate);
