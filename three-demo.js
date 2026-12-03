@@ -500,7 +500,9 @@ const arrowButtons = {
   ArrowLeft: "turn-left",
   ArrowRight: "turn-right",
   ArrowUp: "turn-up",
-  ArrowDown: "turn-down"
+  ArrowDown: "turn-down",
+  "[": "roll-left",
+  "]": "roll-right"
 };
 
 window.addEventListener("keydown", event => {
@@ -512,7 +514,7 @@ window.addEventListener("keydown", event => {
     return;
   }
 
-  const buttonId = arrowButtons[event.key];
+  const buttonId =  arrowButtons[event.key] ?? arrowButtons[event.key.toLowerCase()];
   if (!buttonId) return;
 
   event.preventDefault();
