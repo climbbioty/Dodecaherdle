@@ -280,6 +280,30 @@ scene.add(shape);
 
 addPanelsToFaces(shape);
 
+function rollShape(degrees) {
+  const towardCamera = new THREE.Vector3();
+  camera.getWorldDirection(towardCamera);
+  towardCamera.negate();
+
+  const angle = THREE.MathUtils.degToRad(degrees);
+  const turn = new THREE.Quaternion()
+    .setFromAxisAngle(towardCamera, angle);
+
+  shape.quaternion.premultiply(turn).normalize();
+}
+
+document.querySelector("#roll-left").addEventListener("click", () => {
+  rollShape(18);
+});
+
+document.querySelector("#roll-right").addEventListener("click", () => {
+  rollShape(-18);
+});
+
+document.querySelector("#roll-half-turn").addEventListener("click", () => {
+  rollShape(180);
+});
+
 const turnStep = THREE.MathUtils.degToRad(15);
 
 function turnShapeOnScreenAxis(cameraAxis, angle) {
