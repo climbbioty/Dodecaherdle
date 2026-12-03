@@ -81,7 +81,8 @@ function drawFaceDisplay(display, state) {
   context.fillText(`FACE ${faceNumber}`, center, center);
 
   state.guesses.slice(0, edgeCount).forEach((guess, edgeIndex) => {
-    const startAngle = edgeIndex * step;
+const clockwiseEdgeIndex = (edgeCount - edgeIndex) % edgeCount;
+const startAngle = clockwiseEdgeIndex * step;
     const endAngle = startAngle + step;
 
     // Canvas y coordinates point down, so negate the sine.
