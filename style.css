@@ -124,3 +124,22 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+:root {
+  --wordle-green: #538d4e;
+  --wordle-yellow: #b59f3b;
+}
+
+body {
+  color: var(--wordle-yellow);
+}
+
+h1,
+h2 {
+  color: var(--wordle-green);
+}
+
+button,
+input,
+a {
+  color: var(--wordle-yellow);
+}
