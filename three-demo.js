@@ -506,13 +506,17 @@ const arrowButtons = {
 };
 
 window.addEventListener("keydown", event => {
+  const typingInField =
+    event.target instanceof HTMLElement &&
+    event.target.matches("input, textarea, select, [contenteditable='true']");
+
   const rotationKeys = [
-  "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "[", "]"
-];
+    "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "[", "]"
+  ];
 
-if (typingInField && !rotationKeys.includes(event.key)) return;
+  if (typingInField && !rotationKeys.includes(event.key)) return;
 
-  const buttonId =  arrowButtons[event.key] ?? arrowButtons[event.key.toLowerCase()];
+  const buttonId = arrowButtons[event.key];
   if (!buttonId) return;
 
   event.preventDefault();
