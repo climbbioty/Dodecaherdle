@@ -408,7 +408,7 @@ function rollShape(degrees) {
 let dragging = false;
 let lastX = 0;
 let lastY = 0;
-const dragSpeed = 0.006;
+const dragSpeed = 0.01;
 
 renderer.domElement.addEventListener("pointerdown", event => {
   dragging = true;
@@ -418,6 +418,23 @@ renderer.domElement.addEventListener("pointerdown", event => {
   requestAnimationFrame(() => {
   guessInput?.focus({ preventScroll: true });
 });
+});
+
+const guessInputs = document.querySelector("#guess-inputs");
+
+[
+  "roll-left",
+  "roll-right",
+  "turn-left",
+  "turn-right",
+  "turn-up",
+  "turn-down"
+].forEach(id => {
+  document.querySelector(`#${id}`)?.addEventListener("click", () => {
+    requestAnimationFrame(() => {
+      guessInputs?.focus({ preventScroll: true });
+    });
+  });
 });
 
 renderer.domElement.addEventListener("pointermove", event => {
