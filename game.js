@@ -48,12 +48,6 @@ function isRepeatedGuess(word) {
   return usedGuesses.has(word.trim().toUpperCase());
 }
 
-const faces = answers.map(answer => ({
-  answer,
-  guesses: [],
-  solved: false
-}));
-
 const board = document.querySelector("#board");
 const form = document.querySelector("#guess-form");
 const input = document.querySelector("#guess-input");
