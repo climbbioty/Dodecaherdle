@@ -273,7 +273,7 @@ groups.forEach((group, index) => {
   const faceNormal = group.normal.clone().normalize();
 
   // Put the camera in front of FACE 1.
-  camera.position.copy(faceNormal).multiplyScalar(3.5);
+  camera.position.copy(faceNormal).multiplyScalar(2);
 
   // Keep the screen's up direction aligned with the shape's z-axis.
   const cameraUp = new THREE.Vector3(0, 0, 1)
