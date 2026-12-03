@@ -18,85 +18,111 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 container.appendChild(renderer.domElement);
 
-const faceCanvas = document.createElement("canvas");
-faceCanvas.width = 512;
-faceCanvas.height = 512;
+const faceDisplays = [];
 
-const context = faceCanvas.getContext("2d");
-context.fillStyle = "#202124";
-context.fillRect(0, 0, 512, 512);
+function getLetterColors(guess, answer) {
+  const colors = Array(5).fill("#3a3a3c");
+  const remaining = answer.split("");
 
-context.fillStyle = "white";
-context.font = "bold 48px Arial";
-context.textAlign = "center";
-context.fillText("FACE 1", 256, 80);
+  // Mark exact matches first.
+  for (let i = 0; i < 5; i++) {
+    if (guess[i] === answer[i]) {
+      colors[i] = "#538d4e";
+      remaining[i] = null;
+    }
+  }
 
-const faceTexture = new THREE.CanvasTexture(faceCanvas);
+  // Mark letters that occur elsewhere in the answer.
+  for (let i = 0; i < 5; i++) {
+    if (colors[i] === "#538d4e") continue;
 
-const shape = new THREE.Mesh(
-  new THREE.DodecahedronGeometry(1, 0),
-  new THREE.MeshBasicMaterial({
-    color: "#538d4e",
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    colorWrite: false
-  })
-);
-scene.add(shape);
+    const match = remaining.indexOf(guess[i]);
+    if (match !== -1) {
+      colors[i] = "#b59f3b";
+      remaining[match] = null;
+    }
+  }
 
-let dragging = false;
-let lastX = 0;
-let lastY = 0;
+  return colors;
+}
 
-renderer.domElement.addEventListener("pointerdown", event => {
-  dragging = true;
-  lastX = event.clientX;
-  lastY = event.clientY;
-  renderer.domElement.setPointerCapture(event.pointerId);
-});
-
-renderer.domElement.addEventListener("pointermove", event => {
-  if (!dragging) return;
-
-  const dx = event.clientX - lastX;
-  const dy = event.clientY - lastY;
-
-  shape.rotation.z += dx * 0.01; // horizontal drag spins around z
-  shape.rotation.x += dy * 0.01; // vertical drag tilts around x
-
-  lastX = event.clientX;
-  lastY = event.clientY;
-});
-
-renderer.domElement.addEventListener("pointerup", () => {
-  dragging = false;
-});
-
-renderer.domElement.addEventListener("pointercancel", () => {
-  dragging = false;
-});
-
-function makeFaceTexture(label, angle = 0) {
+function createFaceDisplay(faceNumber) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
 
-  const context = canvas.getContext("2d");
+  const display = {
+    faceNumber,
+    canvas,
+    context: canvas.getContext("2d"),
+    texture: new THREE.CanvasTexture(canvas)
+  };
+
+  drawFaceDisplay(display, { guesses: [], answer: "" });
+  return display;
+}
+
+function drawFaceDisplay(display, state) {
+  const { context, texture, faceNumber } = display;
+  const center = 512;
+  const radius = 470;
+  const edgeCount = 20;
+  const step = (Math.PI * 2) / edgeCount;
+  const edgeLength = 2 * radius * Math.sin(step / 2);
+  const tileSize = edgeLength / 5;
+
+  context.clearRect(0, 0, 1024, 1024);
   context.fillStyle = "#202124";
-  context.fillRect(0, 0, 512, 512);
+  context.fillRect(0, 0, 1024, 1024);
 
   context.fillStyle = "white";
-  context.font = "bold 48px Arial";
+  context.font = "bold 36px Arial";
   context.textAlign = "center";
+  context.fillText(`FACE ${faceNumber}`, center, center);
 
-  context.save();
-  context.translate(256, 256);
-  context.rotate(-angle);
-  context.fillText(label, 0, -176);
-  context.restore();
+  state.guesses.slice(0, edgeCount).forEach((guess, edgeIndex) => {
+    const startAngle = edgeIndex * step;
+    const endAngle = startAngle + step;
 
-  return new THREE.CanvasTexture(canvas);
+    // Canvas y coordinates point down, so negate the sine.
+    const x1 = center + radius * Math.cos(startAngle);
+    const y1 = center - radius * Math.sin(startAngle);
+    const x2 = center + radius * Math.cos(endAngle);
+    const y2 = center - radius * Math.sin(endAngle);
+
+    const midX = (x1 + x2) / 2;
+    const midY = (y1 + y2) / 2;
+    const inwardX = center - midX;
+    const inwardY = center - midY;
+    const inwardLength = Math.hypot(inwardX, inwardY);
+
+    const rowX = midX + (inwardX / inwardLength) * tileSize * 0.55;
+    const rowY = midY + (inwardY / inwardLength) * tileSize * 0.55;
+    const edgeAngle = Math.atan2(y2 - y1, x2 - x1);
+    const colors = getLetterColors(guess, state.answer);
+
+    context.save();
+    context.translate(rowX, rowY);
+    context.rotate(edgeAngle);
+
+    for (let i = 0; i < 5; i++) {
+      const x = -edgeLength / 2 + tileSize * (i + 0.06);
+      const size = tileSize * 0.88;
+
+      context.fillStyle = colors[i];
+      context.fillRect(x, -size / 2, size, size);
+
+      context.fillStyle = "white";
+      context.font = `bold ${tileSize * 0.55}px Arial`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(guess[i], x + size / 2, 0);
+    }
+
+    context.restore();
+  });
+
+  texture.needsUpdate = true;
 }
 
 function addPanelsToFaces(shape) {
@@ -183,9 +209,13 @@ groups.forEach((group, index) => {
   const apothem = edgeMidpoint.distanceTo(center);
   const icosagonRadius = apothem / Math.cos(Math.PI / 20);
 
-  const panel = new THREE.Mesh(
+const display = createFaceDisplay(index + 1);
+faceDisplays.push(display);
+
+const panel = new THREE.Mesh(
   new THREE.CircleGeometry(icosagonRadius, 20),
   new THREE.MeshBasicMaterial({
+    map: display.texture,
     side: THREE.DoubleSide
   })
 );
@@ -264,6 +294,14 @@ panel.material.needsUpdate = true;
 }
 
 addPanelsToFaces(shape);
+
+window.addEventListener("wordle-state-change", event => {
+  event.detail.forEach((faceState, index) => {
+    if (faceDisplays[index]) {
+      drawFaceDisplay(faceDisplays[index], faceState);
+    }
+  });
+});
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
