@@ -300,10 +300,6 @@ document.querySelector("#roll-right").addEventListener("click", () => {
   rollShape(-18);
 });
 
-document.querySelector("#roll-half-turn").addEventListener("click", () => {
-  rollShape(180);
-});
-
 const turnStep = THREE.MathUtils.degToRad(15);
 
 function turnShapeOnScreenAxis(cameraAxis, angle) {
