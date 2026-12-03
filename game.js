@@ -89,6 +89,13 @@ form.addEventListener("submit", event => {
     return;
   }
 
+  if (isRepeatedGuess(guess)) {
+  invalidMessage.textContent = "You already guessed that word.";
+  return;
+}
+
+usedGuesses.add(guess);
+
   // Add this guess only to faces that are still unsolved.
   faces.forEach(face => {
     if (face.solved) return;
