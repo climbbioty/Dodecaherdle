@@ -454,35 +454,6 @@ controls.enableDamping = true;
 controls.enableRotate = false;
 controls.enablePan = false;
 
-let dragging = false;
-let lastX = 0;
-let lastY = 0;
-
-renderer.domElement.addEventListener("pointerdown", event => {
-  dragging = true;
-  lastX = event.clientX;
-  lastY = event.clientY;
-  renderer.domElement.setPointerCapture(event.pointerId);
-});
-
-renderer.domElement.addEventListener("pointermove", event => {
-  if (!dragging) return;
-
-  shape.rotation.z += (event.clientX - lastX) * 0.01;
-  shape.rotation.x += (event.clientY - lastY) * 0.01;
-
-  lastX = event.clientX;
-  lastY = event.clientY;
-});
-
-renderer.domElement.addEventListener("pointerup", () => {
-  dragging = false;
-});
-
-renderer.domElement.addEventListener("pointercancel", () => {
-  dragging = false;
-});
-
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
