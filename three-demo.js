@@ -45,7 +45,7 @@ const shape = new THREE.Mesh(
 );
 scene.add(shape);
 
-function makeFaceTexture(label) {
+function makeFaceTexture(label, angle = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
@@ -57,7 +57,12 @@ function makeFaceTexture(label) {
   context.fillStyle = "white";
   context.font = "bold 48px Arial";
   context.textAlign = "center";
-  context.fillText(label, 256, 80);
+
+  context.save();
+  context.translate(256, 256);
+  context.rotate(-angle);
+  context.fillText(label, 0, -176);
+  context.restore();
 
   return new THREE.CanvasTexture(canvas);
 }
@@ -147,12 +152,11 @@ groups.forEach((group, index) => {
   const icosagonRadius = apothem / Math.cos(Math.PI / 20);
 
   const panel = new THREE.Mesh(
-    new THREE.CircleGeometry(icosagonRadius, 20),
-    new THREE.MeshBasicMaterial({
-      map: makeFaceTexture(`FACE ${index + 1}`),
-      side: THREE.DoubleSide
-    })
-  );
+  new THREE.CircleGeometry(icosagonRadius, 20),
+  new THREE.MeshBasicMaterial({
+    side: THREE.DoubleSide
+  })
+);
 
   // CircleGeometry's first edge runs between angles 0° and 18°.
   const localEdge = new THREE.Vector3(
@@ -189,6 +193,33 @@ groups.forEach((group, index) => {
     .setFromRotationMatrix(worldRotation);
 
   panel.quaternion.copy(worldQuaternion).multiply(localQuaternion);
+
+  const spinAxis = new THREE.Vector3(0, 0, 1);
+
+// Project the z-axis onto this face to get its text-up direction.
+const targetUp = spinAxis
+  .clone()
+  .addScaledVector(group.normal, -spinAxis.dot(group.normal));
+
+if (targetUp.lengthSq() < 1e-8) {
+  targetUp.set(0, 1, 0)
+    .addScaledVector(group.normal, -group.normal.y);
+}
+
+targetUp.normalize();
+
+const currentUp = new THREE.Vector3(0, 1, 0)
+  .applyQuaternion(panel.quaternion);
+
+const textAngle = Math.atan2(
+  group.normal.dot(
+    new THREE.Vector3().crossVectors(currentUp, targetUp)
+  ),
+  currentUp.dot(targetUp)
+);
+
+panel.material.map = makeFaceTexture(`FACE ${index + 1}`, textAngle);
+panel.material.needsUpdate = true;
 
   panel.position
     .copy(center)
