@@ -496,6 +496,29 @@ document.querySelector("#turn-down").addEventListener("click", () => {
   turnShapeOnScreenAxis(new THREE.Vector3(1, 0, 0), turnStep);
 });
 
+const arrowButtons = {
+  ArrowLeft: "turn-left",
+  ArrowRight: "turn-right",
+  ArrowUp: "turn-up",
+  ArrowDown: "turn-down"
+};
+
+window.addEventListener("keydown", event => {
+  // Keep the arrow keys available for editing the guess input.
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.matches("input, textarea, select, [contenteditable='true']")
+  ) {
+    return;
+  }
+
+  const buttonId = arrowButtons[event.key];
+  if (!buttonId) return;
+
+  event.preventDefault();
+  document.querySelector(`#${buttonId}`)?.click();
+});
+
 window.addEventListener("wordle-state-change", event => {
   event.detail.forEach((faceState, index) => {
     if (faceDisplays[index]) {
