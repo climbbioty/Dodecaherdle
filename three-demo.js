@@ -133,15 +133,31 @@ for (let i = 0; i < 5; i++) {
 }
 
 if (clues.yellows.length > 0) {
-  context.fillStyle = "#b59f3b";
-  context.font = "bold 22px Arial";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(
-    `PRESENT, POSITION UNKNOWN: ${clues.yellows.join(" ")}`,
-    center,
-    center + 55
-  );
+  const yellowTileSize = 48;
+  const yellowGap = 8;
+  const yellowRowWidth =
+    clues.yellows.length * yellowTileSize +
+    (clues.yellows.length - 1) * yellowGap;
+
+  const yellowStartX = center - yellowRowWidth / 2;
+  const yellowY = center + 30;
+
+  clues.yellows.forEach((letter, i) => {
+    const x = yellowStartX + i * (yellowTileSize + yellowGap);
+
+    context.fillStyle = "#b59f3b";
+    context.fillRect(x, yellowY, yellowTileSize, yellowTileSize);
+
+    context.fillStyle = "white";
+    context.font = "bold 32px Arial";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(
+      letter,
+      x + yellowTileSize / 2,
+      yellowY + yellowTileSize / 2
+    );
+  });
 }
 
   state.guesses.slice(0, edgeCount).forEach((guess, edgeIndex) => {
