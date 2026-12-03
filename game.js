@@ -4,11 +4,21 @@ const answers = [
   "CLOUD", "TRAIN", "SMILE", "NIGHT"
 ];
 
-const validWords = new Set([
-  "CRANE", "PLANT", "SHORE", "LIGHT",
-  "BREAD", "MUSIC", "STONE", "GRAPE",
-  "CLOUD", "TRAIN", "SMILE", "NIGHT"
-]);
+let validWords = new Set();
+
+const validWordsReady = fetch("./words.txt")
+  .then(response => {
+    if (!response.ok) throw new Error("Could not load words.txt");
+    return response.text();
+  })
+  .then(text => {
+    validWords = new Set(
+      text
+        .split(/\s+/)
+        .map(word => word.trim().toUpperCase())
+        .filter(word => /^[A-Z]{5}$/.test(word))
+    );
+  });
 
 const maxGuesses = 20;
 let guessesUsed = 0;
@@ -67,8 +77,9 @@ function renderBoard() {
   });
 }
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
+  await validWordsReady;
 
   const guess = input.value.trim().toUpperCase();
 
