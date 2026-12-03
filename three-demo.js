@@ -46,6 +46,30 @@ function getLetterColors(guess, answer) {
   return colors;
 }
 
+function getAccumulatedClues(guesses, answer) {
+  const greens = Array(5).fill("");
+  const yellows = new Set();
+
+  for (const guess of guesses) {
+    const colors = getLetterColors(guess, answer);
+
+    for (let i = 0; i < 5; i++) {
+      if (colors[i] === "#538d4e") {
+        greens[i] = guess[i];
+      } else if (colors[i] === "#b59f3b") {
+        yellows.add(guess[i]);
+      }
+    }
+  }
+
+  // A letter found green no longer needs to be listed as yellow.
+  for (const letter of greens) {
+    if (letter) yellows.delete(letter);
+  }
+
+  return { greens, yellows: [...yellows] };
+}
+
 function createFaceDisplay(faceNumber) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -78,7 +102,47 @@ function drawFaceDisplay(display, state) {
   context.fillStyle = "white";
   context.font = "bold 36px Arial";
   context.textAlign = "center";
-  context.fillText(`FACE ${faceNumber}`, center, center);
+  const clues = getAccumulatedClues(state.guesses, state.answer);
+
+const clueTileSize = 62;
+const clueGap = 8;
+const clueRowWidth = clueTileSize * 5 + clueGap * 4;
+const clueStartX = center - clueRowWidth / 2;
+const clueY = center - clueTileSize / 2 - 12;
+
+for (let i = 0; i < 5; i++) {
+  const x = clueStartX + i * (clueTileSize + clueGap);
+
+  context.fillStyle = clues.greens[i] ? "#538d4e" : "#3a3a3c";
+  context.fillRect(x, clueY, clueTileSize, clueTileSize);
+
+  context.strokeStyle = "#777";
+  context.strokeRect(x, clueY, clueTileSize, clueTileSize);
+
+  if (clues.greens[i]) {
+    context.fillStyle = "white";
+    context.font = "bold 40px Arial";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(
+      clues.greens[i],
+      x + clueTileSize / 2,
+      clueY + clueTileSize / 2
+    );
+  }
+}
+
+if (clues.yellows.length > 0) {
+  context.fillStyle = "#b59f3b";
+  context.font = "bold 22px Arial";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(
+    `PRESENT, POSITION UNKNOWN: ${clues.yellows.join(" ")}`,
+    center,
+    center + 55
+  );
+}
 
   state.guesses.slice(0, edgeCount).forEach((guess, edgeIndex) => {
 const clockwiseEdgeIndex = (edgeCount - edgeIndex) % edgeCount;
