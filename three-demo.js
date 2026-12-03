@@ -408,7 +408,7 @@ function rollShape(degrees) {
 let dragging = false;
 let lastX = 0;
 let lastY = 0;
-const dragSpeed = 0.01;
+const dragSpeed = 0.075;
 
 renderer.domElement.addEventListener("pointerdown", event => {
   dragging = true;
