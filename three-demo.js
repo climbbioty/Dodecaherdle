@@ -45,6 +45,38 @@ const shape = new THREE.Mesh(
 );
 scene.add(shape);
 
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  dragging = true;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+  if (!dragging) return;
+
+  const dx = event.clientX - lastX;
+  const dy = event.clientY - lastY;
+
+  shape.rotation.z += dx * 0.01; // horizontal drag spins around z
+  shape.rotation.x += dy * 0.01; // vertical drag tilts around x
+
+  lastX = event.clientX;
+  lastY = event.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
 function makeFaceTexture(label, angle = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -235,6 +267,8 @@ addPanelsToFaces(shape);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
+controls.enableRotate = false;
+controls.enablePan = false;
 
 function animate() {
   requestAnimationFrame(animate);
