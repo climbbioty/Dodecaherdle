@@ -280,6 +280,36 @@ scene.add(shape);
 
 addPanelsToFaces(shape);
 
+const turnStep = THREE.MathUtils.degToRad(15);
+
+function turnShapeOnScreenAxis(cameraAxis, angle) {
+  camera.updateMatrixWorld();
+
+  const worldAxis = cameraAxis
+    .clone()
+    .applyQuaternion(camera.quaternion)
+    .normalize();
+
+  const turn = new THREE.Quaternion().setFromAxisAngle(worldAxis, angle);
+  shape.quaternion.premultiply(turn).normalize();
+}
+
+document.querySelector("#turn-left").addEventListener("click", () => {
+  turnShapeOnScreenAxis(new THREE.Vector3(0, 1, 0), turnStep);
+});
+
+document.querySelector("#turn-right").addEventListener("click", () => {
+  turnShapeOnScreenAxis(new THREE.Vector3(0, 1, 0), -turnStep);
+});
+
+document.querySelector("#turn-up").addEventListener("click", () => {
+  turnShapeOnScreenAxis(new THREE.Vector3(1, 0, 0), -turnStep);
+});
+
+document.querySelector("#turn-down").addEventListener("click", () => {
+  turnShapeOnScreenAxis(new THREE.Vector3(1, 0, 0), turnStep);
+});
+
 window.addEventListener("wordle-state-change", event => {
   event.detail.forEach((faceState, index) => {
     if (faceDisplays[index]) {
