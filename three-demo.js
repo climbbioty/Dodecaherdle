@@ -420,8 +420,6 @@ renderer.domElement.addEventListener("pointerdown", event => {
 });
 });
 
-const guessInputs = document.querySelector("#guess-inputs");
-
 [
   "roll-left",
   "roll-right",
@@ -432,7 +430,7 @@ const guessInputs = document.querySelector("#guess-inputs");
 ].forEach(id => {
   document.querySelector(`#${id}`)?.addEventListener("click", () => {
     requestAnimationFrame(() => {
-      guessInputs?.focus({ preventScroll: true });
+      guessInput?.focus({ preventScroll: true });
     });
   });
 });
