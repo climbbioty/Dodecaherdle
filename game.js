@@ -94,6 +94,13 @@ form.addEventListener("submit", event => {
     }
   });
 
+  window.dispatchEvent(new CustomEvent("wordle-state-change", {
+  detail: faces.map(face => ({
+    answer: face.answer,
+    guesses: face.guesses
+  }))
+}));
+
   guessesUsed++;
   input.value = "";
 
