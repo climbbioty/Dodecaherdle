@@ -361,6 +361,17 @@ const panel = new THREE.Mesh(
 
   panel.quaternion.copy(worldQuaternion).multiply(localQuaternion);
 
+  if (index === 0) {
+  const faceNormal = group.normal.clone().normalize();
+  const faceUp = new THREE.Vector3(0, 1, 0)
+    .applyQuaternion(panel.quaternion)
+    .normalize();
+
+  camera.position.copy(faceNormal).multiplyScalar(3.5);
+  camera.up.copy(faceUp);
+  camera.lookAt(0, 0, 0);
+}
+
   panel.position
     .copy(center)
     .addScaledVector(group.normal, 0.002);
