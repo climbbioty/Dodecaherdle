@@ -80,6 +80,13 @@ const input = document.querySelector("#guess-input");
 const status = document.querySelector("#status");
 const invalidMessage = document.querySelector("#invalid-message");
 
+input.addEventListener("input", () => {
+  input.value = input.value
+    .replace(/[^a-z]/gi, "")
+    .toUpperCase()
+    .slice(0, 5);
+});
+
 function getLetterResult(letter, index, answer) {
   if (letter === answer[index]) return "correct";
   if (answer.includes(letter)) return "present";
