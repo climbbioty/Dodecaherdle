@@ -178,3 +178,13 @@ usedGuesses.add(guess);
       `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
   }
 });
+
+const identifiedCount = faces.filter(
+  face => !face.solved && hasAllGreenPositions(face)
+).length;
+
+function hasAllGreenPositions(face) {
+  return face.answer.split("").every((letter, index) =>
+    face.guesses.some(guess => guess[index] === letter)
+  );
+}
