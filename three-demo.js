@@ -378,6 +378,31 @@ function rollShape(degrees) {
   shape.quaternion.premultiply(turn).normalize();
 }
 
+let dragging = false;
+let lastX = 0;
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  dragging = true;
+  lastX = event.clientX;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+  if (!dragging) return;
+
+  const deltaX = event.clientX - lastX;
+  rollShape(deltaX * 0.5); // degrees per pixel
+  lastX = event.clientX;
+});
+
+renderer.domElement.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
 document.querySelector("#roll-left").addEventListener("click", () => {
   rollShape(18);
 });
