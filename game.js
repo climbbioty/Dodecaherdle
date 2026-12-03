@@ -17,18 +17,6 @@ function pickRandomWords(words, count) {
 let answers = [];
 let faces = [];
 
-const gameReady = validWordsReady.then(() => {
-  answers = pickRandomWords([...validWords], 12);
-
-  faces = answers.map(answer => ({
-    answer,
-    guesses: [],
-    solved: false
-  }));
-
-  renderBoard();
-});
-
 let validWords = new Set();
 
 const validWordsReady = fetch("./words.txt")
@@ -44,6 +32,12 @@ const validWordsReady = fetch("./words.txt")
         .filter(word => /^[A-Z]{5}$/.test(word))
     );
   });
+
+const gameReady = validWordsReady.then(() => {
+  answers = pickRandomWords([...validWords], 12);
+
+  renderBoard();
+});
 
 const maxGuesses = 20;
 let guessesUsed = 0;
@@ -104,7 +98,7 @@ function renderBoard() {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  await validWordsReady;
+  await gameReady;
 
   const guess = input.value.trim().toUpperCase();
 
