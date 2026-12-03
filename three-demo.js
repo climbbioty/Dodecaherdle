@@ -55,7 +55,7 @@ function getAccumulatedClues(guesses, answer) {
     for (let i = 0; i < 5; i++) {
       if (colors[i] === "#538d4e") {
         greens[i] = guess[i];
-      } else if (colors[i] === "#b59f3b") {
+      } else  (colors[i] === "#b59f3b") {
         yellows.add(guess[i]);
       }
     }
@@ -131,7 +131,22 @@ for (let i = 0; i < 5; i++) {
   }
 }
 
-if (clues.yellows.length > 0) {
+const fullyIdentified = clues.greens.every(Boolean);
+const exactWordGuessed = state.guesses.some(
+  guess => guess === state.answer
+);
+
+if (fullyIdentified && !exactWordGuessed) {
+  context.fillStyle = "#b59f3b";
+  context.font = "bold 24px Arial";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(
+    "IDENTIFIED, NOT SOLVED",
+    center,
+    center + 55
+  );
+} else if (clues.yellows.length > 0) {
   const yellowTileSize = 48;
   const yellowGap = 8;
   const yellowRowWidth =
