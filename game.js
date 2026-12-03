@@ -33,8 +33,25 @@ const validWordsReady = fetch("./words.txt")
     );
   });
 
-const gameReady = validWordsReady.then(() => {
-  answers = pickRandomWords([...validWords], 12);
+let answerWords = [];
+
+const answerWordsReady = fetch("./answers.txt")
+  .then(response => {
+    if (!response.ok) throw new Error("Could not load answers.txt");
+    return response.text();
+  })
+  .then(text => {
+    answerWords = text
+      .split(/\s+/)
+      .map(word => word.trim().toUpperCase())
+      .filter(word => /^[A-Z]{5}$/.test(word));
+  });
+
+const gameReady = Promise.all([
+  validWordsReady,
+  answerWordsReady
+]).then(() => {
+  answers = pickRandomWords(answerWords, 12);
 
   faces = answers.map(answer => ({
     answer,
