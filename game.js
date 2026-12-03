@@ -1,8 +1,33 @@
-const answers = [
-  "CRANE", "PLANT", "SHORE", "LIGHT",
-  "BREAD", "MUSIC", "STONE", "GRAPE",
-  "CLOUD", "TRAIN", "SMILE", "NIGHT"
-];
+function pickRandomWords(words, count) {
+  const pool = [...new Set(
+    words
+      .map(word => word.trim().toUpperCase())
+      .filter(word => /^[A-Z]{5}$/.test(word))
+  )];
+
+  // Shuffle the list.
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  return pool.slice(0, count);
+}
+
+let answers = [];
+let faces = [];
+
+const gameReady = validWordsReady.then(() => {
+  answers = pickRandomWords([...validWords], 12);
+
+  faces = answers.map(answer => ({
+    answer,
+    guesses: [],
+    solved: false
+  }));
+
+  renderBoard();
+});
 
 let validWords = new Set();
 
@@ -138,8 +163,4 @@ usedGuesses.add(guess);
     status.textContent =
       `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
   }
-
-  renderBoard();
 });
-
-renderBoard();
