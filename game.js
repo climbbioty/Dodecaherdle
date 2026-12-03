@@ -58,9 +58,9 @@ const gameReady = Promise.all([
     guesses: [],
     solved: false
   }));
-
-  console.log("Selected answers:", answers);
-  console.log("Number of faces:", faces.length);
+window.showAnswers = () => {
+  console.log("Current answers:", answers);
+};
 
   renderBoard();
 });
