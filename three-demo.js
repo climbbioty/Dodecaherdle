@@ -376,7 +376,6 @@ const panel = new THREE.Mesh(
   shape.add(panel);
 });
 
-  console.log(`Created panels on ${groups.length} faces`);
 }
 
 const shape = new THREE.Mesh(
