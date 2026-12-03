@@ -269,6 +269,25 @@ groups.forEach((group, index) => {
   for (const point of points) center.add(point);
   center.divideScalar(points.length);
 
+  if (index === 0) {
+  const faceNormal = group.normal.clone().normalize();
+
+  // Put the camera in front of FACE 1.
+  camera.position.copy(faceNormal).multiplyScalar(3.5);
+
+  // Keep the screen's up direction aligned with the shape's z-axis.
+  const cameraUp = new THREE.Vector3(0, 0, 1)
+    .addScaledVector(faceNormal, -faceNormal.z);
+
+  if (cameraUp.lengthSq() < 1e-8) {
+    cameraUp.set(0, 1, 0)
+      .addScaledVector(faceNormal, -faceNormal.y);
+  }
+
+  camera.up.copy(cameraUp.normalize());
+  camera.lookAt(0, 0, 0);
+}
+
   // Make axes across this pentagonal face, then sort its corners.
   const axisU = points[0].clone().sub(center).normalize();
   const axisV = new THREE.Vector3()
@@ -479,6 +498,9 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.enableRotate = false;
 controls.enablePan = false;
+
+controls.target.set(0, 0, 0);
+controls.update();
 
 function animate() {
   requestAnimationFrame(animate);
