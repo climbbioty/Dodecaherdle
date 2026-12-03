@@ -366,7 +366,7 @@ const panel = new THREE.Mesh(
     .applyQuaternion(panel.quaternion)
     .normalize();
 
-  camera.position.copy(faceNormal).multiplyScalar(3.5);
+  camera.position.copy(faceNormal).multiplyScalar(2);
   camera.up.copy(faceUp);
   camera.lookAt(0, 0, 0);
 }
