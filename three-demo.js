@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+const guessInput = document.querySelector("#guess-input");
+
 const container = document.querySelector("#three-container");
 
 const scene = new THREE.Scene();
@@ -55,7 +57,7 @@ function getAccumulatedClues(guesses, answer) {
     for (let i = 0; i < 5; i++) {
       if (colors[i] === "#538d4e") {
         greens[i] = guess[i];
-      } else  (colors[i] === "#b59f3b") {
+      } else if (colors[i] === "#b59f3b") {
         yellows.add(guess[i]);
       }
     }
@@ -283,25 +285,6 @@ groups.forEach((group, index) => {
   for (const point of points) center.add(point);
   center.divideScalar(points.length);
 
-  if (index === 0) {
-  const faceNormal = group.normal.clone().normalize();
-
-  // Put the camera in front of FACE 1.
-  camera.position.copy(faceNormal).multiplyScalar(2);
-
-  // Keep the screen's up direction aligned with the shape's z-axis.
-  const cameraUp = new THREE.Vector3(0, 0, 1)
-    .addScaledVector(faceNormal, -faceNormal.z);
-
-  if (cameraUp.lengthSq() < 1e-8) {
-    cameraUp.set(0, 1, 0)
-      .addScaledVector(faceNormal, -faceNormal.y);
-  }
-
-  camera.up.copy(cameraUp.normalize());
-  camera.lookAt(0, 0, 0);
-}
-
   // Make axes across this pentagonal face, then sort its corners.
   const axisU = points[0].clone().sub(center).normalize();
   const axisV = new THREE.Vector3()
@@ -432,6 +415,9 @@ renderer.domElement.addEventListener("pointerdown", event => {
   lastX = event.clientX;
   lastY = event.clientY;
   renderer.domElement.setPointerCapture(event.pointerId);
+  requestAnimationFrame(() => {
+  guessInput?.focus({ preventScroll: true });
+});
 });
 
 renderer.domElement.addEventListener("pointermove", event => {
