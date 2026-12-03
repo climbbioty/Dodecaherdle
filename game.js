@@ -35,7 +35,8 @@ const validWordsReady = fetch("./words.txt")
 
 const gameReady = validWordsReady.then(() => {
   answers = pickRandomWords([...validWords], 12);
-
+console.log("Selected answers:", answers);
+console.log("Number of faces:", faces.length);
   renderBoard();
 });
 
