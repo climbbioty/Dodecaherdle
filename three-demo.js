@@ -380,19 +380,45 @@ function rollShape(degrees) {
 
 let dragging = false;
 let lastX = 0;
+let lastY = 0;
+const dragSpeed = 0.006;
 
 renderer.domElement.addEventListener("pointerdown", event => {
   dragging = true;
   lastX = event.clientX;
+  lastY = event.clientY;
   renderer.domElement.setPointerCapture(event.pointerId);
 });
 
 renderer.domElement.addEventListener("pointermove", event => {
   if (!dragging) return;
 
-  const deltaX = event.clientX - lastX;
-  rollShape(deltaX * 0.5); // degrees per pixel
+  const dx = event.clientX - lastX;
+  const dy = event.clientY - lastY;
+
+  camera.updateMatrixWorld();
+
+  const cameraRight = new THREE.Vector3(1, 0, 0)
+    .applyQuaternion(camera.quaternion)
+    .normalize();
+
+  const cameraUp = new THREE.Vector3(0, 1, 0)
+    .applyQuaternion(camera.quaternion)
+    .normalize();
+
+  const horizontalTurn = new THREE.Quaternion()
+    .setFromAxisAngle(cameraUp, dx * dragSpeed);
+
+  const verticalTurn = new THREE.Quaternion()
+    .setFromAxisAngle(cameraRight, dy * dragSpeed);
+
+  shape.quaternion
+    .premultiply(horizontalTurn)
+    .premultiply(verticalTurn)
+    .normalize();
+
   lastX = event.clientX;
+  lastY = event.clientY;
 });
 
 renderer.domElement.addEventListener("pointerup", () => {
