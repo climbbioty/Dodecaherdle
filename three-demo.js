@@ -99,10 +99,6 @@ function drawFaceDisplay(display, state) {
     const unitInwardX = inwardX / inwardLength;
 const unitInwardY = inwardY / inwardLength;
 
-// Center the word between the edge and the face's center.
-const unitInwardX = inwardX / inwardLength;
-const unitInwardY = inwardY / inwardLength;
-
 const rowX = midX + unitInwardX * tileSize * 0.55;
 const rowY = midY + unitInwardY * tileSize * 0.55;
 
