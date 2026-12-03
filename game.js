@@ -123,6 +123,70 @@ function renderBoard() {
   });
 }
 
+function launchConfetti() {
+  const canvas = document.createElement("canvas");
+
+  Object.assign(canvas.style, {
+    position: "fixed",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    pointerEvents: "none",
+    zIndex: "9999"
+  });
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.append(canvas);
+
+  const context = canvas.getContext("2d");
+  const colors = ["#538d4e", "#b59f3b"];
+
+  const pieces = Array.from({ length: 180 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -Math.random() * canvas.height,
+    width: 5 + Math.random() * 7,
+    height: 8 + Math.random() * 9,
+    speed: 2 + Math.random() * 4,
+    drift: (Math.random() - 0.5) * 2,
+    rotation: Math.random() * Math.PI,
+    spin: (Math.random() - 0.5) * 0.12,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+
+  const startTime = performance.now();
+
+  function animate(now) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (const piece of pieces) {
+      piece.y += piece.speed;
+      piece.x += piece.drift;
+      piece.rotation += piece.spin;
+
+      context.save();
+      context.translate(piece.x, piece.y);
+      context.rotate(piece.rotation);
+      context.fillStyle = piece.color;
+      context.fillRect(
+        -piece.width / 2,
+        -piece.height / 2,
+        piece.width,
+        piece.height
+      );
+      context.restore();
+    }
+
+    if (now - startTime < 4500) {
+      requestAnimationFrame(animate);
+    } else {
+      canvas.remove();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   await gameReady;
@@ -178,6 +242,8 @@ usedGuesses.add(guess);
 
   if (solvedCount === faces.length) {
     status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
+  status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
+  launchConfetti();
   } else if (guessesUsed === maxGuesses) {
     status.textContent = `${solvedCount} of 12 solved. You used all 20 guesses.`;
   } else {
