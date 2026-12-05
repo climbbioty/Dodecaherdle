@@ -107,10 +107,10 @@ function drawFaceDisplay(display, state) {
 
   context.beginPath();
 context.arc(center, 125, 46, 0, Math.PI * 2);
-context.fillStyle = "#52647a";
+context.fillStyle = "#538d4e";
 context.fill();
 
-context.fillStyle = "#f4f0e6";
+context.fillStyle = "#1F75FE";
 context.font = "bold 38px Arial";
 context.textAlign = "center";
 context.textBaseline = "middle";
