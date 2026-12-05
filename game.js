@@ -232,6 +232,7 @@ form.addEventListener("submit", async event => {
 
   if (guessesUsed >= maxGuesses) {
     status.textContent = "You have used all guesses.";
+    window.dispatchEvent(new Event("game-over"));
     return;
   }
 
