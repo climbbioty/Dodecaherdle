@@ -274,7 +274,12 @@ usedGuesses.add(guess);
   } else if (guessesUsed === maxGuesses) {
     status.textContent = `${solvedCount} of 12 solved. You used all guesses.`;
     window.dispatchEvent(new Event("game-over"));
-    document.querySelector("#game-over").hidden = false;
+    const stage = document.querySelector("#game-stage");
+const gameOver = document.querySelector("#game-over");
+
+stage.classList.add("game-finished");
+gameOver.hidden = false;
+requestAnimationFrame(() => gameOver.classList.add("visible"));
 window.dispatchEvent(new Event("game-over"));
   } else {
     status.textContent =
