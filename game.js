@@ -53,7 +53,7 @@ const gameReady = Promise.all([
 ]).then(() => {
   answers = pickRandomWords(answerWords, 12);
 
-   answers.map(answer => ({
+   faces = answers.map(answer => ({
     answer,
     guesses: [],
     solved: false
