@@ -387,3 +387,7 @@ function renderLetterKeyboard() {
     keyboard.append(row);
   }
 }
+
+document.querySelector("#restart-button").addEventListener("click", () => {
+  location.reload();
+});
