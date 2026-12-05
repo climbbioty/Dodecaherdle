@@ -403,3 +403,7 @@ function showEndScreen(title) {
   // Fades out the 3D view and disables its controls.
   window.dispatchEvent(new Event("game-over"));
 }
+
+document.querySelector("#new-game-button").addEventListener("click", () => {
+  location.reload();
+});
