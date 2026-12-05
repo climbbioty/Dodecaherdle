@@ -143,3 +143,75 @@ input,
 a {
   color: var(--wordle-yellow);
 }
+
+#letter-keyboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 18px auto;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 5px;
+}
+
+.letter-key {
+  position: relative;
+  width: 42px;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #555;
+  border-radius: 7px;
+  background: #292a2d;
+}
+
+.key-sections {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1px;
+}
+
+.key-section {
+  background: #555;
+}
+
+.key-section.absent {
+  background: #3a3a3c;
+}
+
+.key-section.present {
+  background: #b59f3b;
+}
+
+.key-section.correct {
+  background: #538d4e;
+}
+
+.key-letter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .keyboard-row {
+    gap: 3px;
+  }
+
+  .letter-key {
+    width: 32px;
+    height: 46px;
+  }
+}
