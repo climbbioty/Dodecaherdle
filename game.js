@@ -97,7 +97,7 @@ function getLetterResult(letter, index, answer) {
 function renderBoard() {
   board.replaceChildren();
 
-  Each((face, faceIndex) => {
+  faces.forEach((face, faceIndex) => {
     const panel = document.createElement("section");
     panel.className = `face${face.solved ? " solved" : ""}`;
 
