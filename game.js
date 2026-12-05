@@ -50,23 +50,45 @@ const answerWordsReady = fetch("./answers.txt")
 const gameReady = Promise.all([
   validWordsReady,
   answerWordsReady
-]).then(() => {
-  answers = pickRandomWords(answerWords, 12);
+]).then(() => new Promise(resolve => {
+  const dialog = document.querySelector("#difficulty-dialog");
+  const limits = {
+    easy: 20,
+    medium: 17,
+    hard: 16
+  };
 
-   faces = answers.map(answer => ({
-    answer,
-    guesses: [],
-    solved: false
-  }));
-window.showAnswers = () => {
-  console.log("Current answers:", answers);
-};
+  dialog.showModal();
 
-  renderBoard();
-  renderLetterKeyboard();
-});
+  dialog.querySelectorAll("[data-difficulty]").forEach(button => {
+    button.addEventListener("click", () => {
+      const difficulty = button.dataset.difficulty;
 
-const maxGuesses = 20;
+      maxGuesses = limits[difficulty];
+      guessesUsed = 0;
+      usedGuesses.clear();
+
+      // Select the words after the player chooses a difficulty.
+      answers = pickRandomWords(answerWords, 12);
+      faces = answers.map(answer => ({
+        answer,
+        guesses: [],
+        solved: false
+      }));
+
+      renderBoard();
+      renderLetterKeyboard();
+
+      status.textContent =
+        `${difficulty[0].toUpperCase()}${difficulty.slice(1)} mode · ${maxGuesses} guesses`;
+
+      dialog.close();
+      resolve();
+    }, { once: true });
+  });
+}));
+
+let maxGuesses = 20;
 let guessesUsed = 0;
 
 const usedGuesses = new Set();
