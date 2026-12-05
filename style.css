@@ -263,7 +263,7 @@ a {
   color: white;
   text-align: center;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 1s ease;
 }
 
 #game-over[hidden] {
