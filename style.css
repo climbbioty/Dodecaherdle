@@ -267,7 +267,7 @@ a {
 }
 
 #game-over.visible {
-  animation: game-over-appear 0.5s ease both;
+  animation: game-over-appear 1.0s ease both;
 }
 
 @keyframes game-over-appear {
