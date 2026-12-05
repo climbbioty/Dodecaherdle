@@ -273,3 +273,11 @@ a {
 #game-over.visible {
   opacity: 1;
 }
+
+#three-container canvas {
+  transition: opacity 0.7s ease;
+}
+
+#three-container canvas.fade-out {
+  opacity: 0;
+}
