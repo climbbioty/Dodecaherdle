@@ -21,6 +21,17 @@
   <h1>Dodecaherdle</h1>
    <p id="status">Enter a five-letter word. Each guess applies to all 12 faces. </p>
 
+  <dialog id="difficulty-dialog">
+  <h2>Choose difficulty</h2>
+  <p>How many guesses do you want?</p>
+
+  <div class="difficulty-options">
+    <button type="button" data-difficulty="easy">Easy · 20 guesses</button>
+    <button type="button" data-difficulty="medium">Medium · 17 guesses</button>
+    <button type="button" data-difficulty="hard">Hard · 16 guesses</button>
+  </div>
+</dialog>
+
     <section id="board" aria-label="Twelve word puzzles"></section>
   <div id="three-container"></div>
 
