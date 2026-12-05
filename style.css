@@ -262,8 +262,6 @@ a {
   background: #121213;
   color: white;
   text-align: center;
-  opacity: 0;
-  transition: opacity 1s ease;
 }
 
 #game-over[hidden] {
@@ -275,7 +273,7 @@ a {
 }
 
 #three-container canvas {
-  transition: opacity 0.7s ease;
+  transition: opacity 1.0s ease;
 }
 
 #three-container canvas.fade-out {
