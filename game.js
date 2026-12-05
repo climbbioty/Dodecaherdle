@@ -121,8 +121,9 @@ function renderBoard() {
     });
 
     board.append(panel);
-    renderLetterKeyboard();
   });
+
+  renderLetterKeyboard();
 }
 
 function launchConfetti() {
@@ -288,7 +289,6 @@ function getGuessStatuses(guess, answer) {
   }
 
   return result;
-  renderLetterKeyboard();
 }
 
 function getKeyboardStatus(letter, face) {
