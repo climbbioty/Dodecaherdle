@@ -269,19 +269,13 @@ usedGuesses.add(guess);
   const solvedCount = faces.filter(face => face.solved).length;
 
   if (solvedCount === faces.length) {
-    status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
+  status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
   launchConfetti();
-  } else if (guessesUsed === maxGuesses) {
-    status.textContent = `${solvedCount} of 12 solved. You used all guesses.`;
-    window.dispatchEvent(new Event("game-over"));
-    const stage = document.querySelector("#game-stage");
-const gameOver = document.querySelector("#game-over");
-
-stage.classList.add("game-finished");
-gameOver.hidden = false;
-requestAnimationFrame(() => gameOver.classList.add("visible"));
-window.dispatchEvent(new Event("game-over"));
-  } else {
+  showEndScreen("You solved all 12!");
+} else if (guessesUsed === maxGuesses) {
+  status.textContent = `${solvedCount} of 12 solved. You used all guesses.`;
+  showEndScreen("Out of guesses");
+} else {
     status.textContent =
       `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
   }
@@ -398,3 +392,14 @@ function renderLetterKeyboard() {
 document.querySelector("#restart-button").addEventListener("click", () => {
   location.reload();
 });
+
+function showEndScreen(title) {
+  const panel = document.querySelector("#game-over");
+
+  panel.querySelector("h2").textContent = title;
+  panel.hidden = false;
+  requestAnimationFrame(() => panel.classList.add("visible"));
+
+  // Fades out the 3D view and disables its controls.
+  window.dispatchEvent(new Event("game-over"));
+}
