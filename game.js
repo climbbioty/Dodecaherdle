@@ -270,10 +270,12 @@ usedGuesses.add(guess);
 
   if (solvedCount === faces.length) {
     status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
-  status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
   launchConfetti();
   } else if (guessesUsed === maxGuesses) {
     status.textContent = `${solvedCount} of 12 solved. You used all guesses.`;
+    window.dispatchEvent(new Event("game-over"));
+    document.querySelector("#game-over").hidden = false;
+window.dispatchEvent(new Event("game-over"));
   } else {
     status.textContent =
       `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
