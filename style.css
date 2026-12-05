@@ -215,3 +215,21 @@ a {
     height: 46px;
   }
 }
+
+#difficulty-dialog {
+  color: #b59f3b;
+  background: #202124;
+  border: 2px solid #538d4e;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+#difficulty-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.difficulty-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
