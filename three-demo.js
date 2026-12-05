@@ -570,3 +570,7 @@ window.addEventListener("resize", () => {
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
 });
+
+window.addEventListener("game-over", () => {
+  shape.visible = false;
+});
