@@ -102,8 +102,19 @@ function drawFaceDisplay(display, state) {
   const tileSize = edgeLength / 5;
 
   context.clearRect(0, 0, 1024, 1024);
-  context.fillStyle = "#202124";
+  context.fillStyle = "#263832";
   context.fillRect(0, 0, 1024, 1024);
+
+  context.beginPath();
+context.arc(center, 125, 38, 0, Math.PI * 2);
+context.fillStyle = "#538d4e";
+context.fill();
+
+context.fillStyle = "#f4f0e6";
+context.font = "bold 38px Arial";
+context.textAlign = "center";
+context.textBaseline = "middle";
+context.fillText(String(faceNumber), center, 125);
 
   context.fillStyle = "white";
   context.font = "bold 36px Arial";
