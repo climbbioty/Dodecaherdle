@@ -97,7 +97,7 @@ function getLetterResult(letter, index, answer) {
 function renderBoard() {
   board.replaceChildren();
 
-  faces.forEach((face, faceIndex) => {
+  Each((face, faceIndex) => {
     const panel = document.createElement("section");
     panel.className = `face${face.solved ? " solved" : ""}`;
 
@@ -230,6 +230,8 @@ usedGuesses.add(guess);
       face.solved = true;
     }
   });
+
+    renderLetterKeyboard();
 
   window.dispatchEvent(new CustomEvent("wordle-state-change", {
   detail: faces.map(face => ({
