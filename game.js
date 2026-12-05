@@ -231,7 +231,7 @@ form.addEventListener("submit", async event => {
    invalidMessage.textContent = "";
 
   if (guessesUsed >= maxGuesses) {
-    status.textContent = "You have used all 20 guesses.";
+    status.textContent = "You have used all guesses.";
     return;
   }
 
@@ -272,7 +272,7 @@ usedGuesses.add(guess);
   status.textContent = `You solved all 12 words in ${guessesUsed} guesses!`;
   launchConfetti();
   } else if (guessesUsed === maxGuesses) {
-    status.textContent = `${solvedCount} of 12 solved. You used all 20 guesses.`;
+    status.textContent = `${solvedCount} of 12 solved. You used all guesses.`;
   } else {
     status.textContent =
       `${solvedCount} of 12 solved · ${maxGuesses - guessesUsed} guesses left`;
