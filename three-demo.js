@@ -102,7 +102,7 @@ function drawFaceDisplay(display, state) {
   const tileSize = edgeLength / 5;
 
   context.clearRect(0, 0, 1024, 1024);
-  context.fillStyle = "#001630";
+  context.fillStyle = "#000e1f";
   context.fillRect(0, 0, 1024, 1024);
 
   context.beginPath();
