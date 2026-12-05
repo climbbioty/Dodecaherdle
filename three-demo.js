@@ -19,6 +19,11 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(container.clientWidth, container.clientHeight);
 container.appendChild(renderer.domElement);
 
+window.addEventListener("game-over", () => {
+  controls.enabled = false;
+  renderer.domElement.classList.add("fade-out");
+});
+
 const faceDisplays = [];
 
 function getLetterColors(guess, answer) {
