@@ -238,3 +238,38 @@ a {
   <h2>Out of guesses</h2>
   <button id="restart-button" type="button">Restart</button>
 </div>
+
+#game-stage {
+  position: relative;
+}
+
+#three-container {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#game-stage.game-finished #three-container {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+#game-over {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  background: #121213;
+  color: white;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#game-over[hidden] {
+  display: none;
+}
+
+#game-over.visible {
+  opacity: 1;
+}
