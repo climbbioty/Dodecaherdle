@@ -63,6 +63,7 @@ window.showAnswers = () => {
 };
 
   renderBoard();
+  renderLetterKeyboard();
 });
 
 const maxGuesses = 20;
@@ -260,4 +261,103 @@ function hasAllGreenPositions(face) {
   return face.answer.split("").every((letter, index) =>
     face.guesses.some(guess => guess[index] === letter)
   );
+}
+
+function getGuessStatuses(guess, answer) {
+  const result = Array(5).fill("absent");
+  const remaining = answer.split("");
+
+  // Find green letters first.
+  for (let i = 0; i < 5; i++) {
+    if (guess[i] === answer[i]) {
+      result[i] = "correct";
+      remaining[i] = null;
+    }
+  }
+
+  // Then find yellow letters, handling repeated letters.
+  for (let i = 0; i < 5; i++) {
+    if (result[i] === "correct") continue;
+
+    const match = remaining.indexOf(guess[i]);
+    if (match !== -1) {
+      result[i] = "present";
+      remaining[match] = null;
+    }
+  }
+
+  return result;
+  renderLetterKeyboard();
+}
+
+function getKeyboardStatus(letter, face) {
+  const rank = {
+    unused: 0,
+    absent: 1,
+    present: 2,
+    correct: 3
+  };
+
+  let best = "unused";
+
+  for (const guess of face.guesses) {
+    const statuses = getGuessStatuses(guess, face.answer);
+
+    for (let i = 0; i < 5; i++) {
+      if (
+        guess[i] === letter &&
+        rank[statuses[i]] > rank[best]
+      ) {
+        best = statuses[i];
+      }
+    }
+  }
+
+  return best;
+}
+
+function renderLetterKeyboard() {
+  const keyboard = document.querySelector("#letter-keyboard");
+  if (!keyboard) return;
+
+  const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  keyboard.replaceChildren();
+
+  for (const letters of rows) {
+    const row = document.createElement("div");
+    row.className = "keyboard-row";
+
+    for (const letter of letters) {
+      const key = document.createElement("button");
+      key.type = "button";
+      key.className = "letter-key";
+      key.setAttribute("aria-label", `${letter} keyboard key`);
+
+      const sections = document.createElement("span");
+      sections.className = "key-sections";
+
+      faces.forEach(face => {
+        const section = document.createElement("span");
+        section.className = `key-section ${getKeyboardStatus(letter, face)}`;
+        sections.append(section);
+      });
+
+      const label = document.createElement("span");
+      label.className = "key-letter";
+      label.textContent = letter;
+
+      key.append(sections, label);
+
+      // Let the on-screen letter key type into the guess box.
+      key.addEventListener("click", () => {
+        input.value = (input.value + letter).slice(0, 5);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus({ preventScroll: true });
+      });
+
+      row.append(key);
+    }
+
+    keyboard.append(row);
+  }
 }
