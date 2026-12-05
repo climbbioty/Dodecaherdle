@@ -53,7 +53,7 @@ const gameReady = Promise.all([
 ]).then(() => {
   answers = pickRandomWords(answerWords, 12);
 
-  faces = answers.map(answer => ({
+   = answers.map(answer => ({
     answer,
     guesses: [],
     solved: false
@@ -121,6 +121,7 @@ function renderBoard() {
     });
 
     board.append(panel);
+    renderLetterKeyboard();
   });
 }
 
