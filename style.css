@@ -153,13 +153,16 @@ a {
 }
 
 .keyboard-row {
-  display: flex;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 620px);
 }
 
 .letter-key {
   position: relative;
-  width: 42px;
+  width: 100%;
+  min-width: 0;
   height: 54px;
   padding: 0;
   overflow: hidden;
