@@ -347,7 +347,7 @@ function renderLetterKeyboard() {
   const keyboard = document.querySelector("#letter-keyboard");
   if (!keyboard) return;
 
-  const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+  const rows = ["ABCDEFGHIJKLM", "NOPQRSTUVWXYZ"];
   keyboard.replaceChildren();
 
   for (const letters of rows) {
